@@ -6,3 +6,4 @@ config.local.json
 .pytest_cache/
 /skills/
 /sources/
+/codex-help.txt

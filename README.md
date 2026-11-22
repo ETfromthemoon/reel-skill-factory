@@ -15,6 +15,8 @@ Un video sin voz puede generar una skill visual. Para un post de Threads, guarda
 
 ## Instalar
 
+**Primera vez:** sigue [Empieza aquí](EMPIEZA-AQUI.md). Consulta [las pruebas y sus límites](docs/QUALITY.md) antes de distribuir el workflow. La cuenta y cuota de Codex pertenecen a cada usuario.
+
 1. Descarga el ZIP del repositorio y descomprímelo en una carpeta permanente. Instala Google Drive para escritorio si aún no lo tienes; inicia sesión y crea una carpeta para recibir videos. Espera a que la carpeta aparezca también en el computador.
 2. En Windows abre PowerShell en la carpeta descomprimida y ejecuta `./setup.ps1`. El instalador prepara Python, Codex CLI, FFmpeg, ffprobe, yt-dlp, Whisper, Watch Skill y OCR; te pide la **ruta local** de la carpeta, ayuda a iniciar sesión en Codex, ejecuta el diagnóstico y activa la tarea de fondo y la bóveda. También puedes usar `./setup.ps1 -InboxDir "G:\Mi unidad\VIDEO TO SKILL"` si ya conoces la ruta. No necesitas editar JSON ni tener GitHub.
 3. En macOS/Linux ejecuta `sh setup.sh` y responde la misma pregunta de la carpeta. El instalador verifica dependencias y Codex. Allí el trabajador y la bóveda aún se inician con los dos comandos que imprime al finalizar; **el inicio persistente automático solo está preparado en Windows**.

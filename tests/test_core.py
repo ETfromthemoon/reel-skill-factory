@@ -138,11 +138,13 @@ class GenerationTests(unittest.TestCase):
                 value = (source_map if output.name == "source-map.json" else
                          review if output.name == "fidelity.json" else self.result)
                 output.write_text(json.dumps(value), encoding="utf-8")
-                if output.name != "fidelity.json":
+                if output.name in {"source-map.json", "generation.json", "fidelity.json"}:
                     self.assertEqual(command[command.index("--image") + 1], str(frame))
                     self.assertEqual(command[-2:], ["--image", str(frame)])
                     self.assertIn('"ocr_text": "Error visual"', kwargs["input_text"])
                     self.assertIn('"task_intent": "Transformar interfaces"', kwargs["input_text"])
+                if output.name in {"source-map.json", "fidelity.json"}:
+                    self.assertIn('web_search="disabled"', command)
                 if output.name == "generation.json":
                     self.assertIn('"revision_feedback": "Corregir jerarquía"', kwargs["input_text"])
                 if output.name == "source-map.json":

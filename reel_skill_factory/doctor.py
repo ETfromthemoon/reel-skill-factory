@@ -117,8 +117,10 @@ def diagnose(config_path: Path, *, preinstall: bool = False, sample_url: str | N
         report("OK" if _probe(["codex", "login", "status"]) else "FALTA", "Codex login",
                "usa codex login si falta")
         help_text = _output(["codex", "exec", "--help"]) or ""
-        report("OK" if "--image" in help_text else "FALTA", "Codex imágenes",
-               "--image disponible" if "--image" in help_text else "actualiza Codex CLI")
+        required = ("--image", "--output-schema", "--ephemeral", "--ignore-user-config", "--strict-config")
+        missing = [flag for flag in required if flag not in help_text]
+        report("FALTA" if missing else "OK", "Codex compatible",
+               "actualiza Codex CLI; faltan: " + ", ".join(missing) if missing else "opciones del motor disponibles")
 
     if sample_url:
         try:

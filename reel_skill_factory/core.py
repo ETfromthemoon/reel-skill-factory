@@ -129,6 +129,8 @@ def _model_json(prompt_name: str, schema_name: str, output_name: str, workdir: P
                 payload: dict, image_paths: list[Path] | None = None, *, search: bool = True) -> dict:
     prompt = (ROOT / "prompts" / prompt_name).read_text(encoding="utf-8")
     output_file = workdir / output_name
+    # A successful CLI exit without a new answer must never reuse an old draft.
+    output_file.unlink(missing_ok=True)
     command = ["codex", "exec", "--sandbox", "read-only", "--skip-git-repo-check",
          "--ephemeral", "--ignore-user-config", "--strict-config",
          "-c", 'web_search="live"' if search else 'web_search="disabled"',
@@ -233,13 +235,13 @@ def generate(source: str, transcript: dict, workdir: Path, *, source_type: str =
     if task_intent:
         data["task_intent"] = task_intent
     source_map = _model_json("source_map.md", "source_map_schema.json", "source-map.json",
-                             workdir, {"video_data_json": data}, image_paths)
+                             workdir, {"video_data_json": data}, image_paths, search=False)
     try:
         validate_source_map(source_map, transcript["transcripcion"], visual)
     except WorkflowError as exc:
         source_map = _model_json("source_map.md", "source_map_schema.json", "source-map-revision.json",
                                  workdir, {"video_data_json": data, "previous_map_json": source_map,
-                                           "validation_error": str(exc)}, image_paths)
+                                           "validation_error": str(exc)}, image_paths, search=False)
         validate_source_map(source_map, transcript["transcripcion"], visual)
     result = _model_json("create_skill.md", "skill_schema.json", "generation.json",
                          workdir, {"video_data_json": data, "source_map_json": source_map,
@@ -248,7 +250,8 @@ def generate(source: str, transcript: dict, workdir: Path, *, source_type: str =
     if result["status"] == "skillable" and not source_map["lessons"]:
         raise WorkflowError("No se puede crear una skill sin enseñanzas verificables")
     review = _model_json("fidelity_review.md", "fidelity_review_schema.json", "fidelity.json",
-                         workdir, {"source_map_json": source_map, "skill_json": result})
+                         workdir, {"video_data_json": data, "source_map_json": source_map,
+                                   "skill_json": result}, image_paths, search=False)
     validate_fidelity(review, source_map)
     if result["status"] == "skillable" and review["verdict"] == "review":
         revised = _model_json("create_skill.md", "skill_schema.json", "revision.json", workdir,
@@ -257,7 +260,8 @@ def generate(source: str, transcript: dict, workdir: Path, *, source_type: str =
         validate_generation(revised, transcript["transcripcion"], visual)
         revised_review = _model_json("fidelity_review.md", "fidelity_review_schema.json",
                                      "fidelity-revision.json", workdir,
-                                     {"source_map_json": source_map, "skill_json": revised})
+                                     {"video_data_json": data, "source_map_json": source_map,
+                                      "skill_json": revised}, image_paths, search=False)
         validate_fidelity(revised_review, source_map)
         result, review = revised, revised_review
     result["source_map"] = source_map

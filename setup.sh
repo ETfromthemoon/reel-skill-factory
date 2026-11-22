@@ -127,6 +127,7 @@ if [ "$platform" = Linux ]; then
     .venv/bin/python -m pip install --disable-pip-version-check torch --index-url https://download.pytorch.org/whl/cpu
 fi
 .venv/bin/python -m pip install --disable-pip-version-check -r requirements.txt
+.venv/bin/python -m pip check
 if [ "$skip_model" -eq 1 ]; then
     .venv/bin/python scripts/prepare_runtime.py --skip-model
 else

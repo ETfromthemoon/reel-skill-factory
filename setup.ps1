@@ -97,6 +97,8 @@ if (-not (Test-Path -LiteralPath $venvPython)) {
 if ($LASTEXITCODE -ne 0) { throw 'El .venv existente usa una versión incompatible de Python; revísalo antes de repetir.' }
 & $venvPython -m pip install --disable-pip-version-check -r requirements.txt
 if ($LASTEXITCODE -ne 0) { throw 'No se pudieron instalar las dependencias Python.' }
+& $venvPython -m pip check
+if ($LASTEXITCODE -ne 0) { throw 'Hay dependencias incompatibles. Conserva este mensaje y vuelve a ejecutar la preparación.' }
 $runtimeArgs = @('scripts/prepare_runtime.py')
 if ($SkipModelDownload) { $runtimeArgs += '--skip-model' }
 & $venvPython @runtimeArgs
